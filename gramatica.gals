@@ -1,0 +1,260 @@
+#Options
+GenerateScanner = true
+GenerateParser = true
+Language = C++
+ScannerName = Lexico
+ParserName = Sintatico
+SemanticName = Semantico
+ScannerCaseSensitive = true
+ScannerTable = Full
+Input = String
+Parser = SLR
+#RegularDefinitions
+
+#Tokens
+// Palavras Reservadas
+INT     : "int"
+FLOAT   : "float"
+DECIMAL : "decimal"
+WHILE   : "while"
+DO      : "do"
+FOR     : "for"
+CHAR    : "char"
+STRING  : "string"
+BOOL    : "bool"
+TRY     : "try"
+CATCH   :"catch"
+IF      : "if"
+ELSE    : "else"
+LEIA    : "leia"
+ESCREVA : "escreva"
+VOID    : "void"
+RETURN  : "return"
+
+// Operacoes Aritmedicas
+OP_SUM      : "+"
+OP_MIN      : "-"
+OP_DIV      : "/"
+OP_MULT     : "*"
+OP_POW      : "**"
+OP_ATRIB : "="
+OP_MOD   : "%"
+
+// Operacoes Relacionais
+REL_MAIOR   : ">"
+REL_MAIORIG : ">="
+REL_MENOR   : "<"
+REL_MENORIG : "<="
+REL_IGUAL   : "=="
+REL_DIF     : "!="
+
+//Operacoes Logicas
+LOG_AND     : "&&"
+LOG_OR      : "||"
+LOG_NEG     : "!"
+
+// bit a bit
+BIT_SHR     : ">>"
+BIT_SHL     : "<<"
+BIT_AND     : "&"
+BIT_OR      : "|"
+BIT_NOT     : "~"
+BIT_XOR     : "^"
+
+// Variavel e Literais
+ID          : [a-zA-Z](_|[a-zA-Z0-9])*
+LIT_INT_DECIMAIS: [0-9]+
+LIT_INT_BINARIO : 0b[01]+
+LIT_HEXA        : 0x[0-9A-F]+
+LIT_FLOAT       : [0-9]+\.[0-9]+
+LIT_CARAC       : '.'
+LIT_STRING      : \"[^\"]+\"
+
+// Comentarios
+COMENTARIO_LINHA         : [/][/].*
+COMENTARIO_MULT_LINHA    : /\*([^\*]|[\r\n]|(\*+([^\*/]|[\r\n])))*\*+/
+
+// Caracteres Especiais
+PARENTESES_ABRE  : "("
+PARENTESES_FECHA : ")"
+CHAVES_ABRE      : "{"
+CHAVES_FECHA     : "}"
+COLCHETE_ABRE    : "["
+COLCHETE_FECHA   : "]"
+PONTO            : "."
+PONTO_VIRGULA    : ";"
+PONTO_DUPLO      : ":"
+VIRGULA          : ","
+
+//Espacos
+:[\s\n\t\r]*
+
+#NonTerminals
+<programa>
+<bloco>
+<listaCmd>
+<cmd>
+<declaracaoVariavel>
+<tipo>
+<listaDeclaracoes>
+<declaracao>
+<atribuicao>
+<ref>
+<chamadaSubRotina>
+<listaArgs>
+<definicaoSubRotina>
+<funcao>
+<procedimento>
+<listaParametros>
+<parametro>
+<while>
+<doWhile>
+<for>
+<forInit>
+<forIncrement>
+<if>
+<entrada>
+<saida>
+<return>
+<exp>
+<exp1>
+<exp2>
+<exp3>
+<exp4>
+<exp5>
+<exp6>
+<exp7>
+<exp8>
+<exp9>
+<exp10>
+<chamadaFuncao>
+<termo>
+<op_rel>
+<op_neg>
+<op_bitwise>
+<op_arit_baixa>
+<op_arit_alta>
+#Grammar
+<programa> ::= <listaCmd>;
+
+<bloco> ::= #45 CHAVES_ABRE <listaCmd> #50 CHAVES_FECHA;
+
+<listaCmd> ::= <cmd> <listaCmd> | <cmd>;
+
+// Comandos
+<cmd> ::= <atribuicao>
+        | <declaracaoVariavel> 
+        | <chamadaSubRotina>
+        | <definicaoSubRotina>
+        | <if>
+        | <while>
+        | <doWhile>
+        | <for>
+        | <entrada>
+        | <saida>
+        | <bloco>
+        | <return>
+        ;
+
+// Declarações de variáveis
+<declaracaoVariavel> ::= <tipo> <listaDeclaracoes> #47 PONTO_VIRGULA;
+
+<tipo> ::= #34 INT | #34 FLOAT | #34 DECIMAL | #34 STRING | #34 BOOL | #34 CHAR;
+
+<listaDeclaracoes> ::= <declaracao> #33 VIRGULA <listaDeclaracoes> | <declaracao>;
+
+<declaracao> ::= #32 ID
+               | #32 ID #35 OP_ATRIB <exp>
+               | #32 ID #44 COLCHETE_ABRE LIT_INT_DECIMAIS #48 COLCHETE_FECHA
+               | #32 ID #44 COLCHETE_ABRE LIT_INT_DECIMAIS #48 COLCHETE_FECHA #35 OP_ATRIB <exp>;
+
+// Atribuição
+<atribuicao> ::= <ref> #35 OP_ATRIB <exp> #47 PONTO_VIRGULA;
+
+<ref> ::= #32 ID #44 COLCHETE_ABRE <exp> #48 COLCHETE_FECHA
+        | #32 ID;
+
+
+// Funções e Procedimentos
+<chamadaSubRotina> ::= #32 ID #45 PARENTESES_ABRE <listaArgs> #49 PARENTESES_FECHA #47 PONTO_VIRGULA
+                     | #32 ID #45 PARENTESES_ABRE #49 PARENTESES_FECHA #47 PONTO_VIRGULA;
+
+<listaArgs> ::= <exp> #33 VIRGULA <listaArgs> | <exp>;
+
+<definicaoSubRotina> ::= <funcao> | <procedimento>;
+
+<funcao> ::= <tipo> #32 ID #45 PARENTESES_ABRE #49 PARENTESES_FECHA <bloco>
+           | <tipo> #32 ID #45 PARENTESES_ABRE <listaParametros> #49 PARENTESES_FECHA <bloco>;
+              
+<procedimento> ::= #34 VOID #32 ID #45 PARENTESES_ABRE #49 PARENTESES_FECHA <bloco>
+                 | #34 VOID #32 ID #45 PARENTESES_ABRE <listaParametros> #49 PARENTESES_FECHA <bloco>;
+
+<listaParametros> ::= <parametro> #33 VIRGULA <listaParametros> | <parametro>;
+
+<parametro> ::= <tipo> #32 ID
+              | <tipo> #32 ID #44 COLCHETE_ABRE LIT_INT_DECIMAIS #48 COLCHETE_FECHA
+              | <tipo> #32 ID #35 OP_ATRIB <exp>;
+
+
+// Laços de Repetição
+<while> ::= #41 WHILE #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA <bloco>;
+
+<doWhile> ::= #40 DO <bloco> #41 WHILE #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA #47 PONTO_VIRGULA;
+
+<for> ::= #39 FOR #45 PARENTESES_ABRE <forInit> #47 PONTO_VIRGULA <exp> #47 PONTO_VIRGULA <forIncrement> #49 PARENTESES_FECHA <bloco>
+       |  #39 FOR #45 PARENTESES_ABRE <forInit> #47 PONTO_VIRGULA <exp> #47 PONTO_VIRGULA #49 PARENTESES_FECHA <bloco>;
+
+<forInit> ::= <tipo> #32 ID #35 OP_ATRIB <exp> | <ref> #35 OP_ATRIB <exp>;
+<forIncrement> ::= <ref> #35 OP_ATRIB <exp>;
+
+
+// Desvio condicional
+<if> ::= #42 IF #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA <bloco>
+       | #42 IF #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA <bloco> #43 ELSE <bloco>
+       | #42 IF #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA <bloco> #43 ELSE <if>;
+
+
+// Leitura e Escrita
+<entrada> ::= #37 LEIA #45 PARENTESES_ABRE <ref> #49 PARENTESES_FECHA #47 PONTO_VIRGULA;
+<saida>   ::= #36 ESCREVA #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA #47 PONTO_VIRGULA;
+
+<return> ::= #38 RETURN <exp> #47 PONTO_VIRGULA;
+
+
+// ======================
+// EXPRESSÕES e precedência (#)
+// Maior número => maior preferência (unários > multiplicativos > … > ||)
+// ======================
+
+<exp>   ::= <exp>   #2  LOG_OR     <exp1> | <exp1>;
+<exp1>  ::= <exp1>  #3  LOG_AND    <exp2> | <exp2>;
+<exp2>  ::= <exp2>  #4  BIT_OR     <exp3> | <exp3>;
+<exp3>  ::= <exp3>  #5  BIT_XOR    <exp4> | <exp4>;
+<exp4>  ::= <exp4>  #6  BIT_AND    <exp5> | <exp5>;
+<exp5>  ::= <exp5>  #7  <op_rel>   <exp6> | <exp6>;
+<exp6>  ::= <exp6>  #8  <op_bitwise> <exp7> | <exp7>;
+<exp7>  ::= <exp7>  #9  <op_arit_baixa> <exp8> | <exp8>;
+<exp8>  ::= <exp8>  #10 <op_arit_alta>  <exp9> | <exp9>;
+<exp9>  ::=         #11 <op_neg> <exp10> | <exp10>;
+<exp10> ::=         #1  <termo>
+                  |      <ref>
+                  |      <chamadaFuncao>
+                  |     #45 PARENTESES_ABRE <exp> #49 PARENTESES_FECHA;
+
+<chamadaFuncao> ::= #32 ID #45 PARENTESES_ABRE <listaArgs> #49 PARENTESES_FECHA
+                  | #32 ID #45 PARENTESES_ABRE #49 PARENTESES_FECHA;
+
+// Valores Literais (átomos)
+<termo> ::= LIT_INT_DECIMAIS 
+          | LIT_INT_BINARIO 
+          | LIT_HEXA 
+          | LIT_FLOAT
+          | LIT_STRING
+          | LIT_CARAC;
+          
+// Operações (tokens com # na frente)
+<op_rel>        ::= REL_MAIOR | REL_MENOR | REL_MAIORIG | REL_MENORIG | REL_IGUAL | REL_DIF; 
+<op_neg>        ::= OP_MIN    | BIT_NOT   | LOG_NEG;
+<op_bitwise>    ::= BIT_SHL   | BIT_SHR;
+<op_arit_baixa> ::= OP_SUM    | OP_MIN;
+<op_arit_alta>  ::= OP_MULT   | OP_DIV    | OP_MOD    | OP_POW;

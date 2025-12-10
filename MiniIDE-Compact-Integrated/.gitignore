@@ -1,0 +1,17 @@
+# Ignorar arquivos locais do Qt Creator
+*.autosave
+*.creator
+*.creator.user
+
+# Ignorar pasta de build
+build/
+*/build/
+
+# Ignorar arquivos de compilação
+*.o
+*.obj
+*.log
+*.cache
+
+# Ignorar arquivos temporários
+*.tmp
